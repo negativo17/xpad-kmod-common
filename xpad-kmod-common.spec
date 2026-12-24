@@ -1,32 +1,94 @@
-%global debug_package %{nil}
+%global xone_version 0.6.0
+%global xpad_noone_version 0^20261218gitcce7da6
 
 Name:           xpad-kmod-common
-Version:        4.14
+Version:        0.10.5
 Release:        1%{?dist}
-Summary:        Common files for the X-Box gamepad driver (SteamOS variant)
-License:        GPLv2+
-URL:            http://www.kernel.org/
+Summary:        Common files for the xpadneo, xone and xpad-noone Xbox controller drivers
+License:        GPL-3.0-or-later AND GPL-2.0-or-later
+URL:            https://atar-axis.github.io/xpadneo
 BuildArch:      noarch
 
-Source0:        https://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/plain/COPYING
+Source0:        https://github.com/atar-axis/xpadneo/archive/v%{version}.tar.gz#/xpadneo-%{version}.tar.gz
+Source1:        https://github.com/dlundqvist/xone/archive/v%{xone_version}.tar.gz#/xone-%{xone_version}.tar.gz
+
+# Windows driver and firmware files (xone, install/firmware.sh):
+Source2:        https://catalog.s.download.windowsupdate.com/d/msdownload/update/driver/drvs/2017/03/2ea9591b-f751-442c-80ce-8f4692cdc67b_6b555a3a288153cf04aec6e03cba360afe2fce34.cab
+Source3:        https://catalog.s.download.windowsupdate.com/c/msdownload/update/driver/drvs/2017/07/1cd6a87c-623f-4407-a52d-c31be49e925c_e19f60808bdcbfbd3c3df6be3e71ffc52e43261e.cab
+Source4:        https://catalog.s.download.windowsupdate.com/c/msdownload/update/driver/drvs/2017/06/1dbd7cb4-53bc-4857-a5b0-5955c8acaf71_9081931e7d664429a93ffda0db41b7545b7ac257.cab
+Source5:        https://catalog.s.download.windowsupdate.com/d/msdownload/update/driver/drvs/2017/08/aeff215c-3bc4-4d36-a3ea-e14bfa8fa9d2_e58550c4f74a27e51e5cb6868b10ff633fa77164.cab
+
+BuildRequires:  p7zip-plugins
+# UDev rule location (_udevrulesdir) and systemd macros:
+BuildRequires:  systemd-rpm-macros
+
+Requires:       wireless-regdb
+Requires:       xone-kmod = %{xone_version}
+Requires:       xpadneo-kmod = %{version}
+Requires:       xpad-noone-kmod = %{xpad_noone_version}
+Provides:       xone-kmod-common = %{xone_version}
+Provides:       xpadneo-kmod-common = %{version}
+Provides:       xpad-noone-kmod-common = %{xpad_noone_version}
+Obsoletes:      xone-kmod-common < 0.6.0-2
+Obsoletes:      xpadneo-kmod-common < 0.10.5-2
 
 %description
-Common files for the X-Box gamepad driver with specific patches made by Valve
-for SteamOS.
+Common files for the Xbox controller kernel drivers:
+
+- xpadneo: Xbox Wireless controllers over Bluetooth.
+- xone: Xbox One and Xbox Series X|S accessories, wired or with the dongle.
+- xpad-noone: original Xbox and Xbox 360 controllers.
 
 %prep
-%setup -q -T -c -n %{name}-%{version}
-cp %{SOURCE0} .
+%autosetup -p1 -n xpadneo-%{version} -a 1
+mv xone-%{xone_version}/LICENSE LICENSE.xone
+mv xone-%{xone_version}/README.md README.xone.md
+
+# Firmware:
+7z e %{SOURCE2} FW_ACC_00U.bin
+mv FW_ACC_00U.bin xone_dongle_02e6.bin
+7z e %{SOURCE3} FW_ACC_00U.bin
+mv FW_ACC_00U.bin xone_dongle_02fe.bin
+7z e %{SOURCE4} FW_ACC_CL.bin
+mv FW_ACC_CL.bin xone_dongle_02f9.bin
+7z e %{SOURCE5} FW_ACC_BR.bin
+mv FW_ACC_BR.bin xone_dongle_091e.bin
 
 %install
-mkdir -p %{buildroot}%{_sysconfdir}/depmod.d
-echo "override xpad * extra/xpad" > %{buildroot}%{_sysconfdir}/depmod.d/xpad.conf
+mkdir -p %{buildroot}%{_udevrulesdir}
+mkdir -p %{buildroot}%{_prefix}/lib/firmware/
+mkdir -p %{buildroot}%{_prefix}/lib/modprobe.d/
+
+# Aliases:
+install -p -m 0644 hid-xpadneo/etc-modprobe.d/xpadneo.conf %{buildroot}%{_prefix}/lib/modprobe.d/
+
+# Blacklist xpad and mt76x2u:
+install -p -m 0644 xone-%{xone_version}/install/modprobe.conf %{buildroot}%{_prefix}/lib/modprobe.d/xone.conf
+
+# UDev rules:
+install -p -m 0644 hid-xpadneo/etc-udev-rules.d/*.rules %{buildroot}%{_udevrulesdir}/
+
+# Firmware:
+install -p -m 0644 xone_dongle*.bin %{buildroot}%{_prefix}/lib/firmware/
 
 %files
-%doc COPYING
-%{_sysconfdir}/depmod.d/xpad.conf
+%license LICENSE.md LICENSES LICENSE.xone
+%doc docs/*.md NEWS.md CONTRIBUTING.md README.xone.md
+%{_prefix}/lib/modprobe.d/xone.conf
+%{_prefix}/lib/modprobe.d/xpadneo.conf
+%{_prefix}/lib/firmware/xone_dongle_02e6.bin
+%{_prefix}/lib/firmware/xone_dongle_02fe.bin
+%{_prefix}/lib/firmware/xone_dongle_02f9.bin
+%{_prefix}/lib/firmware/xone_dongle_091e.bin
+%{_udevrulesdir}/60-xpadneo.rules
+%{_udevrulesdir}/70-xpadneo-disable-hidraw.rules
 
 %changelog
+* Thu Dec 24 2026 Simone Caronni <negativo17@gmail.com> - 0.10.5-1
+- Common package for xpadneo, xone and xpad-noone, replaces xpadneo-kmod-common
+  and xone-kmod-common.
+- Blacklist xpad.
+
 * Thu Nov 02 2017 Simone Caronni <negativo17@gmail.com> - 4.14-1
 - Update to 4.14 to match latest module snapshot.
 
