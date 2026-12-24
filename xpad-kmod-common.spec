@@ -1,15 +1,16 @@
 %global xone_version 0.6.0
+%global xpadneo_version 0.10.5
 %global xpad_noone_version 0^20261218gitcce7da6
 
 Name:           xpad-kmod-common
-Version:        0.10.5
+Version:        1.0
 Release:        1%{?dist}
 Summary:        Common files for the xpadneo, xone and xpad-noone Xbox controller drivers
 License:        GPL-3.0-or-later AND GPL-2.0-or-later
 URL:            https://atar-axis.github.io/xpadneo
 BuildArch:      noarch
 
-Source0:        https://github.com/atar-axis/xpadneo/archive/v%{version}.tar.gz#/xpadneo-%{version}.tar.gz
+Source0:        https://github.com/atar-axis/xpadneo/archive/v%{xpadneo_version}.tar.gz#/xpadneo-%{xpadneo_version}.tar.gz
 Source1:        https://github.com/dlundqvist/xone/archive/v%{xone_version}.tar.gz#/xone-%{xone_version}.tar.gz
 
 # Windows driver and firmware files (xone, install/firmware.sh):
@@ -24,10 +25,10 @@ BuildRequires:  systemd-rpm-macros
 
 Requires:       wireless-regdb
 Requires:       xone-kmod = %{xone_version}
-Requires:       xpadneo-kmod = %{version}
+Requires:       xpadneo-kmod = %{xpadneo_version}
 Requires:       xpad-noone-kmod = %{xpad_noone_version}
 Provides:       xone-kmod-common = %{xone_version}
-Provides:       xpadneo-kmod-common = %{version}
+Provides:       xpadneo-kmod-common = %{xpadneo_version}
 Provides:       xpad-noone-kmod-common = %{xpad_noone_version}
 Obsoletes:      xone-kmod-common < 0.6.0-2
 Obsoletes:      xpadneo-kmod-common < 0.10.5-2
@@ -40,7 +41,7 @@ Common files for the Xbox controller kernel drivers:
 - xpad-noone: original Xbox and Xbox 360 controllers.
 
 %prep
-%autosetup -p1 -n xpadneo-%{version} -a 1
+%autosetup -p1 -n xpadneo-%{xpadneo_version} -a 1
 mv xone-%{xone_version}/LICENSE LICENSE.xone
 mv xone-%{xone_version}/README.md README.xone.md
 
@@ -84,7 +85,7 @@ install -p -m 0644 xone_dongle*.bin %{buildroot}%{_prefix}/lib/firmware/
 %{_udevrulesdir}/70-xpadneo-disable-hidraw.rules
 
 %changelog
-* Thu Dec 24 2026 Simone Caronni <negativo17@gmail.com> - 0.10.5-1
+* Thu Dec 24 2026 Simone Caronni <negativo17@gmail.com> - 1.0-1
 - Common package for xpadneo, xone and xpad-noone, replaces xpadneo-kmod-common
   and xone-kmod-common.
 - Blacklist xpad.
