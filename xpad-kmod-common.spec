@@ -1,10 +1,10 @@
-%global xone_version 0.6.0
-%global xpadneo_version 0.10.5
+%global xone_version 0.6.1
+%global xpadneo_version 0.10.6
 %global xpad_noone_version 0^20261218gitcce7da6
 
 Name:           xpad-kmod-common
 Version:        1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Common files for the xpadneo, xone and xpad-noone Xbox controller drivers
 License:        GPL-3.0-or-later AND GPL-2.0-or-later
 URL:            https://atar-axis.github.io/xpadneo
@@ -85,6 +85,9 @@ install -p -m 0644 xone_dongle*.bin %{buildroot}%{_prefix}/lib/firmware/
 %{_udevrulesdir}/70-xpadneo-disable-hidraw.rules
 
 %changelog
+* Fri Dec 25 2026 Simone Caronni <negativo17@gmail.com> - 1.0-2
+- Update xone to 0.6.1 and xpadneo to 0.10.6.
+
 * Thu Dec 24 2026 Simone Caronni <negativo17@gmail.com> - 1.0-1
 - Common package for xpadneo, xone and xpad-noone, replaces xpadneo-kmod-common
   and xone-kmod-common.
