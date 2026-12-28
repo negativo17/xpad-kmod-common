@@ -1,10 +1,10 @@
-%global xone_version 0.6.1
+%global xone_version 0.6.2
 %global xpadneo_version 0.10.6
 %global xpad_noone_version 0^20261218gitcce7da6
 
 Name:           xpad-kmod-common
 Version:        1.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Common files for the xpadneo, xone and xpad-noone Xbox controller drivers
 License:        GPL-3.0-or-later AND GPL-2.0-or-later
 URL:            https://atar-axis.github.io/xpadneo
@@ -63,8 +63,10 @@ mkdir -p %{buildroot}%{_prefix}/lib/modprobe.d/
 # Aliases:
 install -p -m 0644 hid-xpadneo/etc-modprobe.d/xpadneo.conf %{buildroot}%{_prefix}/lib/modprobe.d/
 
-# Blacklist xpad and mt76x2u:
+# Blacklist mt76x2u:
 install -p -m 0644 xone-%{xone_version}/install/modprobe.conf %{buildroot}%{_prefix}/lib/modprobe.d/xone.conf
+# Replaced by xpad-noone, which supports the same devices:
+echo 'blacklist xpad' >> %{buildroot}%{_prefix}/lib/modprobe.d/xone.conf
 
 # UDev rules:
 install -p -m 0644 hid-xpadneo/etc-udev-rules.d/*.rules %{buildroot}%{_udevrulesdir}/
@@ -85,6 +87,10 @@ install -p -m 0644 xone_dongle*.bin %{buildroot}%{_prefix}/lib/firmware/
 %{_udevrulesdir}/70-xpadneo-disable-hidraw.rules
 
 %changelog
+* Mon Dec 28 2026 Simone Caronni <negativo17@gmail.com> - 1.0-3
+- Update xone to 0.6.2.
+- Keep xpad blacklisted, xone no longer does it.
+
 * Fri Dec 25 2026 Simone Caronni <negativo17@gmail.com> - 1.0-2
 - Update xone to 0.6.1 and xpadneo to 0.10.6.
 
